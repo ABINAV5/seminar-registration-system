@@ -175,14 +175,20 @@ def list_registrations():
     with get_db() as conn:
 
         if query:
-            like = f"%{query}%"
+            # Escape LIKE wildcards so "%" and "_" are matched literally.
+            escaped = (
+                query.replace("\\", "\\\\")
+                     .replace("%", "\\%")
+                     .replace("_", "\\_")
+            )
+            like = f"%{escaped}%"
 
             rows = conn.execute(
                 """
                 SELECT * FROM registrations
-                WHERE student_id LIKE ?
-                   OR full_name LIKE ?
-                   OR email LIKE ?
+                WHERE student_id LIKE ? ESCAPE '\\'
+                   OR full_name LIKE ? ESCAPE '\\'
+                   OR email LIKE ? ESCAPE '\\'
                 ORDER BY id DESC
                 """,
                 (like, like, like)
